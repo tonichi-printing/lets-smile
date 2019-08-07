@@ -31,25 +31,28 @@
 </template>
 
 <script>
-  export default {
-    props: {
-      source: String,
+import * as faceapi from 'face-api.js';
+
+export default {
+  props: {
+    source: String,
+  },
+  data: () => ({
+    video: null,
+  }),
+  mounted() {
+    this.video = document.getElementById('video');
+    this.startVideo();
+    console.log(faceapi.nets);
+  },
+  methods: {
+    startVideo() {
+      navigator.getUserMedia(
+        { video : {} },
+        stream => this.video.srcObject = stream,
+        error => console.log(error)
+      )
     },
-    data: () => ({
-      video: null,
-    }),
-    mounted() {
-      this.video = document.getElementById('video');
-      this.startVideo();
-    },
-    methods: {
-      startVideo() {
-        navigator.getUserMedia(
-          { video : {} },
-          stream => this.video.srcObject = stream,
-          error => console.log(error)
-        )
-      },
-    },
-  };
+  },
+};
 </script>
