@@ -35,8 +35,21 @@
     props: {
       source: String,
     },
-
     data: () => ({
+      video: null,
     }),
-  }
+    mounted() {
+      this.video = document.getElementById('video');
+      this.startVideo();
+    },
+    methods: {
+      startVideo() {
+        navigator.getUserMedia(
+          { video : {} },
+          stream => this.video.srcObject = stream,
+          error => console.log(error)
+        )
+      },
+    },
+  };
 </script>
