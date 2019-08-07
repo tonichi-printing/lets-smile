@@ -22,7 +22,9 @@
           justify-center
         >
           <v-flex text-center>
-              <video id="video" width="720" height="560" autoplay muted></video>
+            <div id="smile">
+              <video id="video" width="720" height="560" autoplay muted />
+            </div>
           </v-flex>
         </v-layout>
       </v-container>
@@ -42,8 +44,35 @@ export default {
   }),
   mounted() {
     this.video = document.getElementById('video');
-    this.startVideo();
+    Promise.all([
+      faceapi.nets.tinyFaceDetector.loadFromUri('/models'),
+      faceapi.nets.faceLandmark68Net.loadFromUri('/models'),
+      faceapi.nets.faceRecognitionNet.loadFromUri('/models'),
+      faceapi.nets.faceExpressionNet.loadFromUri('/models'),
+    ]).then(this.startVideo);
+
     console.log(faceapi.nets);
+
+    this.video.addEventListener('play', () => {
+    console.log('Video has started playing!');
+    const canvas = faceapi.createCanvasFromMedia(this.video);
+    document.getElementById('smile').appendChild(canvas);
+    // document.body.append(canvas);
+    const displaysize = { width: this.video.width, height: this.video.height};
+    faceapi.matchDimensions(canvas, displaysize);
+    setInterval(async () => {
+      const detections = await faceapi.detectAllFaces(this.video,
+        new faceapi.TinyFaceDetectorOptions())
+          .withFaceLandmarks()
+          .withFaceExpressions();
+      console.log(detections);
+      const resizedDetections = faceapi.resizeResults(detections, displaysize);
+      canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
+      faceapi.draw.drawDetections(canvas, resizedDetections);
+      faceapi.draw.drawFaceLandmarks(canvas, resizedDetections);
+      faceapi.draw.drawFaceExpressions(canvas, resizedDetections);
+    }, 100);
+  });
   },
   methods: {
     startVideo() {
@@ -56,3 +85,9 @@ export default {
   },
 };
 </script>
+
+<style>
+canvas {
+  position: absolute;
+}
+</style>
