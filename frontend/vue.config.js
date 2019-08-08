@@ -14,7 +14,7 @@ module.exports = {
     ? '../resources/views/index.blade.php'
     : 'index.html',
 
-    publicPath: './lets-smile/',
+    publicPath: '/lets-smile/',
 
   pluginOptions: {
     i18n: {
