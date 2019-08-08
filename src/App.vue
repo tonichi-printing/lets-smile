@@ -83,7 +83,7 @@ export default {
       this.video = document.getElementById('video');
       this.video.addEventListener('play', () => {
         this.createCanvas();
-        setInterval(this.detectFacesAndDraw, 300);
+        setInterval(this.detectFacesAndDraw, 100);
       });
     },
     createCanvas() {
@@ -96,8 +96,7 @@ export default {
       let detections = await faceapi.detectSingleFace(this.currentFrame,
         new faceapi.TinyFaceDetectorOptions())
           .withFaceLandmarks()
-          .withFaceExpressions();
-
+          .withFaceExpressions(); // detectSingleFace().withFaceLandmarks().withFaceExpressions() takes about 100ms
       this.clearCanvas();
       if (typeof detections !== 'undefined') {
         this.captureContinuouslySmilingFace(detections);
@@ -157,9 +156,7 @@ export default {
       canvas.width = this.displaySize.width;
       let context = canvas.getContext('2d');
       context.drawImage(this.video, 0, 0, canvas.width, canvas.height);
-      let image = new Image();
-      image.src = canvas.toDataURL();
-      this.currentFrame = image;
+      this.currentFrame = canvas;
     },
     drawDetections(detections) {
       const resizedDetections = faceapi.resizeResults(detections, this.displaySize);
