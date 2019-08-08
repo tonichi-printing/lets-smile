@@ -152,9 +152,12 @@ export default {
       context.drawImage(this.currentFrame, box.left, box.top-100, box.width, box.height+100, 0, 0, 200, 200);
     },
     storePhoto() {
-      axios.post('api/store', {
+      axios.post('api/store-image', {
         name: 'gopal',
-      });
+      })
+        .then ((response) => {
+          console.log('resquest made');
+        });
     },
     updateCurrentFrame() {
       let canvas = document.createElement('canvas');
