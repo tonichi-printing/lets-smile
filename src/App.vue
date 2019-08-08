@@ -21,11 +21,14 @@
           align-center
           justify-center
         >
-          <v-flex text-center>
-            <div id="smile">
-              <video id="video" width="720" height="560" autoplay muted />
-            </div>
-          </v-flex>
+          <v-card width="1000" height="800" >
+            <video id="video" width="1000" height="800" autoplay muted />
+            <v-overlay
+              :absolute="absolute"
+              :value="overlay"
+            >
+            </v-overlay>
+          </v-card>
         </v-layout>
       </v-container>
     </v-content>
@@ -41,14 +44,16 @@ export default {
   },
   data: () => ({
     video: null,
+    overlay: true,
+    absolute: true,
   }),
   mounted() {
     this.video = document.getElementById('video');
     Promise.all([
       faceapi.nets.tinyFaceDetector.loadFromUri('/models'),
-      faceapi.nets.faceLandmark68Net.loadFromUri('/models'),
-      faceapi.nets.faceRecognitionNet.loadFromUri('/models'),
-      faceapi.nets.faceExpressionNet.loadFromUri('/models'),
+      // faceapi.nets.faceLandmark68Net.loadFromUri('/models'),
+      // faceapi.nets.faceRecognitionNet.loadFromUri('/models'),
+      // faceapi.nets.faceExpressionNet.loadFromUri('/models'),
     ]).then(this.startVideo);
 
     console.log(faceapi.nets);
