@@ -142,7 +142,7 @@ export default {
     capturePhoto(detections) {
       this.cropFaceFromCurrentFrame(detections);
       this.showSmilingFaceOnly();
-      // this.storePhoto();
+      this.storePhoto();
       this.smilesCounter++
       this.continuousSmilesCounter = 0;
       this.lastPhotoTakenAt = (new Date()).getTime();
@@ -170,8 +170,9 @@ export default {
       context.drawImage(this.latestSmilingFace, 0, 0, 200, 200);
     },
     storePhoto() {
+      let fullQualitySmilingFace = this.latestSmilingFace.toDataURL('image/jpeg', 1.0);
       axios.post('api/store-image', {
-        name: 'gopal',
+        image: fullQualitySmilingFace,
       })
         .then ((response) => {
           console.log('resquest made');
