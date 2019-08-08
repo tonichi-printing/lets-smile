@@ -10,6 +10,10 @@
           🙃 Let's smile 😀
         </span>
       </v-toolbar-title>
+      <v-spacer/>
+      <span class="display-2 pink--text">
+          {{ smilesCounter }} 😀
+      </span>
     </v-app-bar>
 
     <v-content>
@@ -24,7 +28,7 @@
           <v-card :width="displaySize.width" :height="displaySize.height" >
             <video id="video" :width="displaySize.width" :height="displaySize.height" autoplay muted />
             <v-overlay
-              opacity="0.5"
+              opacity="0"
               absolute
               id="overlay"
             >
@@ -52,6 +56,7 @@ export default {
     },
     continuousSmilesCounter: 0,
     lastPhotoTakenAt: 0,
+    smilesCounter: 0,
   }),
   mounted() {
     this.detectFacesOnVideoPlay();
@@ -121,6 +126,7 @@ export default {
     },
     capturePhoto(detections) {
       console.log('Will capture photo now!!!');
+      this.smilesCounter++
       this.continuousSmilesCounter = 0;
       this.lastPhotoTakenAt = (new Date()).getTime();
     },
