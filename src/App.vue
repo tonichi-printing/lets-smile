@@ -83,7 +83,7 @@ export default {
       this.video = document.getElementById('video');
       this.video.addEventListener('play', () => {
         this.createCanvas();
-        setInterval(this.detectFacesAndDraw, 100);
+        setInterval(this.detectFacesAndDraw, 300);
       });
     },
     createCanvas() {
@@ -141,12 +141,15 @@ export default {
       }
     },
     capturePhoto(detections) {
-      console.log('Will capture photo now!!!', detections.detection);
-      let context = this.smilingFaceCanvas.getContext('2d');
-      context.drawImage(this.video, 0, 0, 200, 200);
+      this.showSmilingFaceOnly(detections.detection);
       this.smilesCounter++
       this.continuousSmilesCounter = 0;
       this.lastPhotoTakenAt = (new Date()).getTime();
+    },
+    showSmilingFaceOnly(detections) {
+      let box = detections.box;
+      let context = this.smilingFaceCanvas.getContext('2d');
+      context.drawImage(this.currentFrame, box.left, box.top-100, box.width, box.height+100, 0, 0, 200, 200);
     },
     updateCurrentFrame() {
       let canvas = document.createElement('canvas');
