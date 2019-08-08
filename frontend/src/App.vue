@@ -133,7 +133,6 @@ export default {
     lastPhotoWasTakenRecently() {
       let currentTime = (new Date()).getTime();
       if (currentTime - this.lastPhotoTakenAt < MINIMUM_TIME_INTERVAL_BETWEEN_PHOTOS) {
-        console.log('Last photo was taken recently');
         return true;
       } else {
         return false;
@@ -149,24 +148,30 @@ export default {
     },
     cropFaceFromCurrentFrame(detections) {
       let faceBox = detections.detection.box;
+
+      let missingHeadHeight = faceBox.height * 0.4;
+      console.log('Face height is: ', faceBox.height);
+      console.log('Face width is: ', faceBox.width);
+
       let canvas = document.createElement('canvas');
-      canvas.height = faceBox.height;
+      canvas.height = faceBox.height + missingHeadHeight;
       canvas.width = faceBox.width;
       let context = canvas.getContext('2d');
       context.drawImage(
         this.currentFrame,
         faceBox.left,
-        faceBox.top,
+        faceBox.top - missingHeadHeight,
         faceBox.width,
-        faceBox.height,
+        faceBox.height + missingHeadHeight,
         0,
         0,
         faceBox.width,
-        faceBox.height);
+        faceBox.height + missingHeadHeight);
       this.latestSmilingFace = canvas;
     },
     showSmilingFaceOnly() {
       let context = this.smilingFaceCanvas.getContext('2d');
+      context.clearRect(0, 0, 200, 200);
       context.drawImage(this.latestSmilingFace, 0, 0, 200, 200);
     },
     storePhoto() {
@@ -175,7 +180,7 @@ export default {
         image: fullQualitySmilingFace,
       })
         .then ((response) => {
-          console.log('resquest made');
+          console.log(response.data);
         });
     },
     updateCurrentFrame() {
