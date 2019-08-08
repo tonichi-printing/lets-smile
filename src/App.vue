@@ -49,7 +49,9 @@ export default {
     displaySize: {
       width: 1000,
       height: 800,
-    }
+    },
+    continuousSmilesCounter: 0,
+    lastPhotoTakenAt: 0,
   }),
   mounted() {
     this.detectFacesOnVideoPlay();
@@ -70,12 +72,57 @@ export default {
       faceapi.matchDimensions(this.canvas, this.displaySize);
     },
     async detectFacesAndDraw() {
-      const detections = await faceapi.detectAllFaces(this.video,
+      let detections = await faceapi.detectSingleFace(this.video,
         new faceapi.TinyFaceDetectorOptions())
           .withFaceLandmarks()
           .withFaceExpressions();
-      // console.log(detections);
-      this.drawDetections(detections);
+
+      this.clearCanvas();
+      if (typeof detections !== 'undefined') {
+        this.captureContinuouslySmilingFace(detections);
+        this.drawDetections(detections);
+      }
+    },
+    captureContinuouslySmilingFace(detections) {
+      console.log(detections.expressions.happy);
+      if (this.isContinuouslySmilingFace(detections)) {
+        if (this.lastPhotoWasTakenRecently() === false) {
+          this.capturePhoto(detections);
+        }
+      }
+    },
+    isContinuouslySmilingFace(detections) {
+      if (this.isSmilingFace(detections)) {
+        this.continuousSmilesCounter++;
+      } else {
+        this.continuousSmilesCounter = 0;
+      }
+      if (this.continuousSmilesCounter >= 3 ) {
+        return true;
+      } else {
+        return false;
+      }
+    },
+    isSmilingFace(detections) {
+      if (detections.expressions.happy > 0.9) {
+        return true;
+      } else {
+        return false;
+      }
+    },
+    lastPhotoWasTakenRecently() {
+      let currentTime = (new Date()).getTime();
+      if (currentTime - this.lastPhotoTakenAt < 2000) {
+        console.log('Last photo was taken recently');
+        return true;
+      } else {
+        return false;
+      }
+    },
+    capturePhoto(detections) {
+      console.log('Will capture photo now!!!');
+      this.continuousSmilesCounter = 0;
+      this.lastPhotoTakenAt = (new Date()).getTime();
     },
     drawDetections(detections) {
       const resizedDetections = faceapi.resizeResults(detections, this.displaySize);
