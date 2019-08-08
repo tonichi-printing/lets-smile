@@ -24,6 +24,7 @@
           <v-card width="1000" height="800" >
             <video id="video" width="1000" height="800" autoplay muted />
             <v-overlay
+              opacity="0.5"
               absolute
               id="overlay"
             >
@@ -44,42 +45,50 @@ export default {
   },
   data: () => ({
     video: null,
+    canvas: null,
+    displaysize: {
+      width: 1000,
+      height: 800,
+    }
   }),
   mounted() {
-    this.video = document.getElementById('video');
-    Promise.all([
-      faceapi.nets.tinyFaceDetector.loadFromUri('/models'),
-      faceapi.nets.faceLandmark68Net.loadFromUri('/models'),
-      faceapi.nets.faceRecognitionNet.loadFromUri('/models'),
-      faceapi.nets.faceExpressionNet.loadFromUri('/models'),
-    ]).then(this.startVideo);
-
-    console.log(faceapi.nets);
-
-    this.video.addEventListener('play', () => {
-    console.log('Video has started playing!');
-
-    const canvas = faceapi.createCanvasFromMedia(this.video);
-    document.getElementById('overlay').appendChild(canvas);
-
-
-    const displaysize = { width: this.video.width, height: this.video.height};
-    faceapi.matchDimensions(canvas, displaysize);
-    setInterval(async () => {
+    this.detectFacesOnVideoPlay();
+    this.loadModels()
+      .then(this.startVideo);
+  },
+  methods: {
+    detectFacesOnVideoPlay() {
+      this.video = document.getElementById('video');
+      this.video.addEventListener('play', () => {
+        this.createCanvas();
+        setInterval(this.detectFacesAndDraw, 100);
+      });
+    },
+    createCanvas() {
+      this.canvas = faceapi.createCanvasFromMedia(this.video);
+      document.getElementById('overlay').appendChild(this.canvas);
+      faceapi.matchDimensions(this.canvas, this.displaysize);
+    },
+    async detectFacesAndDraw() {
       const detections = await faceapi.detectAllFaces(this.video,
         new faceapi.TinyFaceDetectorOptions())
           .withFaceLandmarks()
           .withFaceExpressions();
       // console.log(detections);
-      const resizedDetections = faceapi.resizeResults(detections, displaysize);
-      canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
-      faceapi.draw.drawDetections(canvas, resizedDetections);
-      faceapi.draw.drawFaceLandmarks(canvas, resizedDetections);
-      faceapi.draw.drawFaceExpressions(canvas, resizedDetections);
-    }, 100);
-  });
-  },
-  methods: {
+      const resizedDetections = faceapi.resizeResults(detections, this.displaysize);
+      this.canvas.getContext('2d').clearRect(0, 0, this.canvas.width, this.canvas.height);
+      faceapi.draw.drawDetections(this.canvas, resizedDetections);
+      faceapi.draw.drawFaceLandmarks(this.canvas, resizedDetections);
+      faceapi.draw.drawFaceExpressions(this.canvas, resizedDetections);
+    },
+    loadModels() {
+      return Promise.all([
+          faceapi.nets.tinyFaceDetector.loadFromUri('/models'),
+          faceapi.nets.faceLandmark68Net.loadFromUri('/models'),
+          faceapi.nets.faceRecognitionNet.loadFromUri('/models'),
+          faceapi.nets.faceExpressionNet.loadFromUri('/models'),
+        ]);
+    },
     startVideo() {
       navigator.getUserMedia(
         { video : {} },
