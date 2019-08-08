@@ -71,6 +71,7 @@ export default {
     lastPhotoTakenAt: 0,
     smilesCounter: 0,
     currentFrame: null,
+    latestSmilingFace: null,
   }),
   mounted() {
     this.smilingFaceCanvas = document.getElementById('smiling-face-canvas');
@@ -104,7 +105,6 @@ export default {
       }
     },
     captureContinuouslySmilingFace(detections) {
-      console.log(detections.expressions.happy);
       if (this.isContinuouslySmilingFace(detections)) {
         if (this.lastPhotoWasTakenRecently() === false) {
           this.capturePhoto(detections);
@@ -140,16 +140,34 @@ export default {
       }
     },
     capturePhoto(detections) {
-      this.showSmilingFaceOnly(detections.detection);
-      this.storePhoto();
+      this.cropFaceFromCurrentFrame(detections);
+      this.showSmilingFaceOnly();
+      // this.storePhoto();
       this.smilesCounter++
       this.continuousSmilesCounter = 0;
       this.lastPhotoTakenAt = (new Date()).getTime();
     },
-    showSmilingFaceOnly(detections) {
-      let box = detections.box;
+    cropFaceFromCurrentFrame(detections) {
+      let faceBox = detections.detection.box;
+      let canvas = document.createElement('canvas');
+      canvas.height = faceBox.height;
+      canvas.width = faceBox.width;
+      let context = canvas.getContext('2d');
+      context.drawImage(
+        this.currentFrame,
+        faceBox.left,
+        faceBox.top,
+        faceBox.width,
+        faceBox.height,
+        0,
+        0,
+        faceBox.width,
+        faceBox.height);
+      this.latestSmilingFace = canvas;
+    },
+    showSmilingFaceOnly() {
       let context = this.smilingFaceCanvas.getContext('2d');
-      context.drawImage(this.currentFrame, box.left, box.top-100, box.width, box.height+100, 0, 0, 200, 200);
+      context.drawImage(this.latestSmilingFace, 0, 0, 200, 200);
     },
     storePhoto() {
       axios.post('api/store-image', {
