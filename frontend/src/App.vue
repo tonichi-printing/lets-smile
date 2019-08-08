@@ -141,6 +141,7 @@ export default {
     },
     capturePhoto(detections) {
       this.showSmilingFaceOnly(detections.detection);
+      this.storePhoto();
       this.smilesCounter++
       this.continuousSmilesCounter = 0;
       this.lastPhotoTakenAt = (new Date()).getTime();
@@ -149,6 +150,9 @@ export default {
       let box = detections.box;
       let context = this.smilingFaceCanvas.getContext('2d');
       context.drawImage(this.currentFrame, box.left, box.top-100, box.width, box.height+100, 0, 0, 200, 200);
+    },
+    storePhoto() {
+      // axios.post('')
     },
     updateCurrentFrame() {
       let canvas = document.createElement('canvas');
