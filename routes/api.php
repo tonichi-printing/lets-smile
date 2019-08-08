@@ -12,4 +12,4 @@
 |
 */
 
-Route::post('store-image', 'HomeController@store');
+Route::post('store-image', 'StoreImageController@store');
