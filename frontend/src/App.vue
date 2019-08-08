@@ -40,11 +40,45 @@
     <v-footer
       app
     >
-      <v-spacer />
-      <v-card width="200" height="200" >
-        <canvas id="smiling-face-canvas" width="200" height="200" style="border:1px solid #000000;" />
-      </v-card>
-      <v-spacer />
+      <v-sheet
+        class="mx-auto"
+        max-width="1000"
+      >
+        <v-slide-group
+          multiple
+          show-arrows
+        >
+          <v-slide-item
+            v-for="n in 5"
+            :key="n"
+            v-slot:default="{ active, toggle }"
+          >
+            <v-card
+              :color="active ? 'primary' : 'grey lighten-1'"
+              class="ma-4"
+              height="200"
+              width="200"
+              @click="toggle"
+            >
+              <v-layout
+                align-center
+                fill-height
+                justify-center
+              >
+                <v-scale-transition>
+                  <v-icon
+                    v-if="active"
+                    color="white"
+                    size="48"
+                    v-text="'mdi-close-circle-outline'"
+                  ></v-icon>
+                  <canvas id="smiling-face-canvas" width="200" height="200" style="border:1px solid #000000;" />
+                </v-scale-transition>
+              </v-layout>
+            </v-card>
+          </v-slide-item>
+        </v-slide-group>
+      </v-sheet>
     </v-footer>
   </v-app>
 </template>
@@ -62,7 +96,6 @@ export default {
   data: () => ({
     video: null,
     canvas: null,
-    smilingFaceCanvas: null,
     displaySize: {
       width: 1000,
       height: 800,
@@ -72,9 +105,15 @@ export default {
     smilesCounter: 0,
     currentFrame: null,
     latestSmilingFace: null,
+    model: null,
+    multiple: false,
+    mandatory: false,
+    showArrows: true,
+    prevIcon: false,
+    nextIcon: false,
+    centerActive: false,
   }),
   mounted() {
-    this.smilingFaceCanvas = document.getElementById('smiling-face-canvas');
     this.detectFacesOnVideoPlay();
     this.loadModels()
       .then(this.startVideo);
@@ -170,7 +209,8 @@ export default {
       this.latestSmilingFace = canvas;
     },
     showSmilingFaceOnly() {
-      let context = this.smilingFaceCanvas.getContext('2d');
+      let smilingFaceCanvas = document.getElementById('smiling-face-canvas');
+      let context = smilingFaceCanvas.getContext('2d');
       context.clearRect(0, 0, 200, 200);
       context.drawImage(this.latestSmilingFace, 0, 0, 200, 200);
     },
