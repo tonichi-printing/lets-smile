@@ -70,6 +70,7 @@ export default {
     continuousSmilesCounter: 0,
     lastPhotoTakenAt: 0,
     smilesCounter: 0,
+    currentFrame: null,
   }),
   mounted() {
     this.smilingFaceCanvas = document.getElementById('smiling-face-canvas');
@@ -91,7 +92,8 @@ export default {
       faceapi.matchDimensions(this.canvas, this.displaySize);
     },
     async detectFacesAndDraw() {
-      let detections = await faceapi.detectSingleFace(this.video,
+      this.updateCurrentFrame();
+      let detections = await faceapi.detectSingleFace(this.currentFrame,
         new faceapi.TinyFaceDetectorOptions())
           .withFaceLandmarks()
           .withFaceExpressions();
@@ -141,10 +143,20 @@ export default {
     capturePhoto(detections) {
       console.log('Will capture photo now!!!', detections.detection);
       let context = this.smilingFaceCanvas.getContext('2d');
-      context.drawImage(this.video, 0, 0);
+      context.drawImage(this.video, 0, 0, 200, 200);
       this.smilesCounter++
       this.continuousSmilesCounter = 0;
       this.lastPhotoTakenAt = (new Date()).getTime();
+    },
+    updateCurrentFrame() {
+      let canvas = document.createElement('canvas');
+      canvas.height = this.displaySize.height;
+      canvas.width = this.displaySize.width;
+      let context = canvas.getContext('2d');
+      context.drawImage(this.video, 0, 0, canvas.width, canvas.height);
+      let image = new Image();
+      image.src = canvas.toDataURL();
+      this.currentFrame = image;
     },
     drawDetections(detections) {
       const resizedDetections = faceapi.resizeResults(detections, this.displaySize);
