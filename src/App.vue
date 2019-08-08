@@ -75,11 +75,16 @@ export default {
           .withFaceLandmarks()
           .withFaceExpressions();
       // console.log(detections);
+      this.drawDetections(detections);
+    },
+    drawDetections(detections) {
       const resizedDetections = faceapi.resizeResults(detections, this.displaySize);
-      this.canvas.getContext('2d').clearRect(0, 0, this.canvas.width, this.canvas.height);
       faceapi.draw.drawDetections(this.canvas, resizedDetections);
       faceapi.draw.drawFaceLandmarks(this.canvas, resizedDetections);
       faceapi.draw.drawFaceExpressions(this.canvas, resizedDetections);
+    },
+    clearCanvas() {
+      this.canvas.getContext('2d').clearRect(0, 0, this.canvas.width, this.canvas.height);
     },
     loadModels() {
       return Promise.all([
