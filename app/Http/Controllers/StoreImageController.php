@@ -10,9 +10,10 @@ class StoreImageController extends Controller
 {
     public function store(Request $request)
     {
-        $image = Image::make($request->image)->save(public_path('storage/sfds.jpg'));
+        $image = Image::make($request->image);
+        $visitor_image_filename = str_random(40) . '.jpg';
         $image = $image->stream();
-        Storage::put(config('filesystems.disks.s3.folder') . '/sfds.jpg', $image->__toString());
-        return $request->image;
+        Storage::put($visitor_image_filename, $image->__toString());
+        return 'success';
     }
 }
