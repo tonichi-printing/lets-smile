@@ -6,7 +6,7 @@
       dark
     >
       <v-toolbar-title>
-        <span class="pink--text">
+        <span class="display-1 pink--text">
           🙃 Let's smile 😀
         </span>
       </v-toolbar-title>
@@ -37,11 +37,23 @@
         </v-layout>
       </v-container>
     </v-content>
+    <v-footer
+      app
+    >
+      <v-spacer />
+      <v-card width="200" height="200" >
+        <canvas id="smiling-face-canvas" width="200" height="200" style="border:1px solid #000000;" />
+      </v-card>
+      <v-spacer />
+    </v-footer>
   </v-app>
 </template>
 
 <script>
 import * as faceapi from 'face-api.js';
+
+const CONTINUOUS_SMILE_THRESHOLD = 3;
+const MINIMUM_TIME_INTERVAL_BETWEEN_PHOTOS = 2000; //ms
 
 export default {
   props: {
@@ -50,6 +62,7 @@ export default {
   data: () => ({
     video: null,
     canvas: null,
+    smilingFaceCanvas: null,
     displaySize: {
       width: 1000,
       height: 800,
@@ -59,6 +72,7 @@ export default {
     smilesCounter: 0,
   }),
   mounted() {
+    this.smilingFaceCanvas = document.getElementById('smiling-face-canvas');
     this.detectFacesOnVideoPlay();
     this.loadModels()
       .then(this.startVideo);
@@ -102,7 +116,7 @@ export default {
       } else {
         this.continuousSmilesCounter = 0;
       }
-      if (this.continuousSmilesCounter >= 3 ) {
+      if (this.continuousSmilesCounter >= CONTINUOUS_SMILE_THRESHOLD ) {
         return true;
       } else {
         return false;
@@ -117,7 +131,7 @@ export default {
     },
     lastPhotoWasTakenRecently() {
       let currentTime = (new Date()).getTime();
-      if (currentTime - this.lastPhotoTakenAt < 2000) {
+      if (currentTime - this.lastPhotoTakenAt < MINIMUM_TIME_INTERVAL_BETWEEN_PHOTOS) {
         console.log('Last photo was taken recently');
         return true;
       } else {
@@ -125,7 +139,9 @@ export default {
       }
     },
     capturePhoto(detections) {
-      console.log('Will capture photo now!!!');
+      console.log('Will capture photo now!!!', detections.detection);
+      let context = this.smilingFaceCanvas.getContext('2d');
+      context.drawImage(this.video, 0, 0);
       this.smilesCounter++
       this.continuousSmilesCounter = 0;
       this.lastPhotoTakenAt = (new Date()).getTime();
