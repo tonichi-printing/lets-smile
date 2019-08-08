@@ -21,8 +21,8 @@
           align-center
           justify-center
         >
-          <v-card width="1000" height="800" >
-            <video id="video" width="1000" height="800" autoplay muted />
+          <v-card :width="displaySize.width" :height="displaySize.height" >
+            <video id="video" :width="displaySize.width" :height="displaySize.height" autoplay muted />
             <v-overlay
               opacity="0.5"
               absolute
@@ -46,7 +46,7 @@ export default {
   data: () => ({
     video: null,
     canvas: null,
-    displaysize: {
+    displaySize: {
       width: 1000,
       height: 800,
     }
@@ -67,7 +67,7 @@ export default {
     createCanvas() {
       this.canvas = faceapi.createCanvasFromMedia(this.video);
       document.getElementById('overlay').appendChild(this.canvas);
-      faceapi.matchDimensions(this.canvas, this.displaysize);
+      faceapi.matchDimensions(this.canvas, this.displaySize);
     },
     async detectFacesAndDraw() {
       const detections = await faceapi.detectAllFaces(this.video,
@@ -75,7 +75,7 @@ export default {
           .withFaceLandmarks()
           .withFaceExpressions();
       // console.log(detections);
-      const resizedDetections = faceapi.resizeResults(detections, this.displaysize);
+      const resizedDetections = faceapi.resizeResults(detections, this.displaySize);
       this.canvas.getContext('2d').clearRect(0, 0, this.canvas.width, this.canvas.height);
       faceapi.draw.drawDetections(this.canvas, resizedDetections);
       faceapi.draw.drawFaceLandmarks(this.canvas, resizedDetections);
