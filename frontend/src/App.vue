@@ -105,6 +105,7 @@ import * as faceapi from 'face-api.js';
 const CONTINUOUS_SMILE_THRESHOLD = 3;
 const MINIMUM_TIME_INTERVAL_BETWEEN_PHOTOS = 2 * 1000; //ms
 const UPLOAD_PHOTOS_AFTER = 30 * 1000; //ms
+const SMILE_THRESHOLD = 0.99;
 
 export default {
   components: {
@@ -214,7 +215,7 @@ export default {
       }
     },
     isSmilingFace(detections) {
-      if (detections.expressions.happy >= 0.99) {
+      if (detections.expressions.happy >= SMILE_THRESHOLD) {
         return true;
       } else {
         return false;
