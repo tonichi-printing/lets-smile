@@ -63,12 +63,12 @@
           show-arrows
         >
           <v-slide-item
-            v-for="(recentSmilingFace, i) in recentSmilingFaces"
-            :key="i"
+            v-for="recentSmilingFace in recentSmilingFaces"
+            :key="recentSmilingFace.takenAt"
             v-slot:default="{ active, toggle }"
           >
             <recent-face-canvas
-              :canvas="recentSmilingFace"
+              :recent-smiling-face="recentSmilingFace"
             />
           </v-slide-item>
         </v-slide-group>
@@ -103,7 +103,7 @@ export default {
     emojis: {
       neutral: '😐',
       happy: '😀',
-      sad: '🙁',
+      sad: '😢',
       surprised: '😮',
       angry: '😠',
       disgusted: '😖',
@@ -119,6 +119,7 @@ export default {
     this.detectFacesOnVideoPlay();
     this.loadModels()
       .then(this.startVideo);
+    this.uploadAndClearPhotosPeriodically();
   },
   methods: {
     detectFacesOnVideoPlay() {
@@ -190,12 +191,11 @@ export default {
       }
     },
     capturePhoto(detections) {
+      this.lastPhotoTakenAt = (new Date()).getTime();
       this.playShutterSound();
       this.cropFaceFromCurrentFrame(detections);
-      // this.storePhoto();
       this.smilesCounter++
       this.continuousSmilesCounter = 0;
-      this.lastPhotoTakenAt = (new Date()).getTime();
     },
     playShutterSound() {
       let soundFile = 'Camera-Shutter-Click-SoundBible.com-228518582.mp3';
@@ -221,16 +221,11 @@ export default {
         0,
         faceBox.width,
         faceBox.height + missingHeadHeight);
-      this.recentSmilingFaces.push(canvas);
-    },
-    storePhoto() {
-      let fullQualitySmilingFace = this.latestSmilingFace.toDataURL('image/jpeg', 1.0);
-      axios.post('api/store-image', {
-        image: fullQualitySmilingFace,
-      })
-        .then ((response) => {
-          console.log(response.data);
-        });
+      let recentSmilingFace = {
+        canvas: canvas,
+        takenAt: this.lastPhotoTakenAt,
+      };
+      this.recentSmilingFaces.unshift(recentSmilingFace);
     },
     updateCurrentFrame() {
       let canvas = document.createElement('canvas');
@@ -263,6 +258,43 @@ export default {
         stream => this.video.srcObject = stream,
         error => console.log(error)
       )
+    },
+    uploadAndClearPhotosPeriodically() {
+      setInterval(this.uploadAndClearPhotos, 2000);
+    },
+    uploadAndClearPhotos() {
+      for (let i = 0; i < this.recentSmilingFaces.length; i++) {
+        if (this.isOldPhoto(this.recentSmilingFaces[i])) {
+          this.uploadAndClearPhoto(this.recentSmilingFaces[i]);
+        }
+      }
+    },
+    isOldPhoto(recentSmilingFace) {
+      let timeNow = (new Date()).getTime();
+      if (timeNow - recentSmilingFace.takenAt > 10 * 1000) {
+        return true;
+      } else {
+        return false;
+      }
+    },
+    uploadAndClearPhoto(recentSmilingFace) {
+      this.uploadPhoto(recentSmilingFace)
+        .then(this.clearPhoto(recentSmilingFace));
+    },
+    uploadPhoto(recentSmilingFace) {
+      let fullQualitySmilingFace = recentSmilingFace.canvas.toDataURL('image/jpeg', 1.0);
+      return axios.post('api/store-image', {
+        image: fullQualitySmilingFace,
+      })
+    },
+    clearPhoto(recentSmilingFace) {
+      console.log('Will delete: ', recentSmilingFace.takenAt);
+      let index = this.recentSmilingFaces.findIndex((face) => {
+        if (face.takenAt === recentSmilingFace.takenAt) {
+          return true;
+        }
+      });
+      this.recentSmilingFaces.splice(index, 1);
     },
   },
 };

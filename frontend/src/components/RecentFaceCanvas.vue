@@ -18,8 +18,8 @@
 <script>
 export default {
   props: {
-    canvas: {
-      type: HTMLCanvasElement,
+    recentSmilingFace: {
+      type: Object,
       default: null,
     },
   },
@@ -31,7 +31,7 @@ export default {
       let smilingFaceCanvas = this.$refs.canvas;
       let context = smilingFaceCanvas.getContext('2d');
       context.clearRect(0, 0, 200, 200);
-      context.drawImage(this.canvas, 0, 0, 200, 200);
+      context.drawImage(this.recentSmilingFace.canvas, 0, 0, 200, 200);
     },
   },
 }
