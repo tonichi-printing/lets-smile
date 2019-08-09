@@ -178,12 +178,18 @@ export default {
       }
     },
     capturePhoto(detections) {
+      this.playShutterSound();
       this.cropFaceFromCurrentFrame(detections);
       this.showSmilingFaceOnly();
       this.storePhoto();
       this.smilesCounter++
       this.continuousSmilesCounter = 0;
       this.lastPhotoTakenAt = (new Date()).getTime();
+    },
+    playShutterSound() {
+      let soundFile = 'Camera-Shutter-Click-SoundBible.com-228518582.mp3';
+      let audio = new Audio(soundFile);
+      audio.play();
     },
     cropFaceFromCurrentFrame(detections) {
       let faceBox = detections.detection.box;
