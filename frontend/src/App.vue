@@ -120,6 +120,12 @@ export default {
     this.loadModels()
       .then(this.startVideo);
     this.uploadAndClearPhotosPeriodically();
+    this.updateSmileCounterFromLocalStorage();
+  },
+  watch: {
+    smilesCounter(newValue) {
+      localStorage.smilesCounter = newValue;
+    },
   },
   methods: {
     detectFacesOnVideoPlay() {
@@ -194,7 +200,7 @@ export default {
       this.lastPhotoTakenAt = (new Date()).getTime();
       this.playShutterSound();
       this.cropFaceFromCurrentFrame(detections);
-      this.smilesCounter++
+      this.smilesCounter++;
       this.continuousSmilesCounter = 0;
     },
     playShutterSound() {
@@ -294,6 +300,11 @@ export default {
         }
       });
       this.recentSmilingFaces.splice(index, 1);
+    },
+    updateSmileCounterFromLocalStorage() {
+      if (localStorage.smilesCounter) {
+        this.smilesCounter = localStorage.smilesCounter;
+      }
     },
   },
 };
