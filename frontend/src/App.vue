@@ -25,8 +25,18 @@
           align-center
           justify-center
         >
-          <v-card :width="displaySize.width" :height="displaySize.height" >
-            <video id="video" :width="displaySize.width" :height="displaySize.height" autoplay muted />
+          <v-card
+            ref="videoCard"
+            :max-width="cardSize.width"
+            :max-height="cardSize.height"
+          >
+            <video
+              id="video"
+              :width="cardSize.width"
+              :height="cardSize.height"
+              autoplay
+              muted
+            />
             <v-overlay
               opacity="0"
               absolute
@@ -100,10 +110,6 @@ export default {
   data: () => ({
     video: null,
     canvas: null,
-    displaySize: {
-      width: 1000,
-      height: 800,
-    },
     continuousSmilesCounter: 0,
     lastPhotoTakenAt: 0,
     smilesCounter: 0,
@@ -126,6 +132,10 @@ export default {
       fearful: '😱',
     },
     currentExpression: null,
+    cardSize: {
+      width: 1000,
+      height: 750
+    },
   }),
   mounted() {
     this.detectFacesOnVideoPlay();
@@ -143,7 +153,7 @@ export default {
     createCanvas() {
       this.canvas = faceapi.createCanvasFromMedia(this.video);
       document.getElementById('overlay').appendChild(this.canvas);
-      faceapi.matchDimensions(this.canvas, this.displaySize);
+      faceapi.matchDimensions(this.canvas, this.cardSize);
     },
     async detectFacesAndDraw() {
       this.updateCurrentFrame();
@@ -255,14 +265,14 @@ export default {
     },
     updateCurrentFrame() {
       let canvas = document.createElement('canvas');
-      canvas.height = this.displaySize.height;
-      canvas.width = this.displaySize.width;
+      canvas.height = this.cardSize.height;
+      canvas.width = this.cardSize.width;
       let context = canvas.getContext('2d');
       context.drawImage(this.video, 0, 0, canvas.width, canvas.height);
       this.currentFrame = canvas;
     },
     drawDetections(detections) {
-      const resizedDetections = faceapi.resizeResults(detections, this.displaySize);
+      const resizedDetections = faceapi.resizeResults(detections, this.cardSize);
       faceapi.draw.drawDetections(this.canvas, resizedDetections);
       faceapi.draw.drawFaceLandmarks(this.canvas, resizedDetections);
       faceapi.draw.drawFaceExpressions(this.canvas, resizedDetections);
