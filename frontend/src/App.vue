@@ -171,10 +171,13 @@ export default {
     },
     async detectFacesAndDraw() {
       this.updateCurrentFrame();
+      // let startTime = (new Date()).getTime();
       let detections = await faceapi.detectSingleFace(this.currentFrame,
         new faceapi.TinyFaceDetectorOptions())
           .withFaceLandmarks()
           .withFaceExpressions(); // detectSingleFace().withFaceLandmarks().withFaceExpressions() takes about 100ms
+      // let endTime = (new Date()).getTime();
+      // console.log(endTime - startTime);
       this.clearCanvas();
       this.showFaceEmoji(detections);
       if (typeof detections !== 'undefined') {
