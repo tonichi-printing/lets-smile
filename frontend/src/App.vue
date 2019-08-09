@@ -70,8 +70,8 @@
             <v-card
               :color="active ? 'primary' : 'grey lighten-1'"
               class="ma-4"
-              height="200"
-              width="200"
+              height="150"
+              width="150"
               @click="toggle"
             >
               <v-layout
@@ -86,7 +86,7 @@
                     size="48"
                     v-text="'mdi-close-circle-outline'"
                   ></v-icon>
-                  <canvas id="smiling-face-canvas" width="200" height="200" style="border:1px solid #000000;" />
+                  <canvas id="smiling-face-canvas" width="150" height="150" style="border:1px solid #000000;" />
                 </v-scale-transition>
               </v-layout>
             </v-card>
@@ -114,14 +114,7 @@ export default {
     lastPhotoTakenAt: 0,
     smilesCounter: 0,
     currentFrame: null,
-    latestSmilingFace: null,
-    model: null,
-    multiple: false,
-    mandatory: false,
-    showArrows: true,
-    prevIcon: false,
-    nextIcon: false,
-    centerActive: false,
+    recentSmilingFaces: [],
     emojis: {
       neutral: '😐',
       happy: '😀',
@@ -214,8 +207,7 @@ export default {
     capturePhoto(detections) {
       this.playShutterSound();
       this.cropFaceFromCurrentFrame(detections);
-      this.showSmilingFaceOnly();
-      this.storePhoto();
+      // this.storePhoto();
       this.smilesCounter++
       this.continuousSmilesCounter = 0;
       this.lastPhotoTakenAt = (new Date()).getTime();
@@ -229,8 +221,6 @@ export default {
       let faceBox = detections.detection.box;
 
       let missingHeadHeight = faceBox.height * 0.4;
-      console.log('Face height is: ', faceBox.height);
-      console.log('Face width is: ', faceBox.width);
 
       let canvas = document.createElement('canvas');
       canvas.height = faceBox.height + missingHeadHeight;
@@ -246,13 +236,7 @@ export default {
         0,
         faceBox.width,
         faceBox.height + missingHeadHeight);
-      this.latestSmilingFace = canvas;
-    },
-    showSmilingFaceOnly() {
-      let smilingFaceCanvas = document.getElementById('smiling-face-canvas');
-      let context = smilingFaceCanvas.getContext('2d');
-      context.clearRect(0, 0, 200, 200);
-      context.drawImage(this.latestSmilingFace, 0, 0, 200, 200);
+      this.recentSmilingFaces.unshift(canvas);
     },
     storePhoto() {
       let fullQualitySmilingFace = this.latestSmilingFace.toDataURL('image/jpeg', 1.0);
