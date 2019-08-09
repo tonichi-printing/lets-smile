@@ -63,33 +63,13 @@
           show-arrows
         >
           <v-slide-item
-            v-for="n in 5"
-            :key="n"
+            v-for="(recentSmilingFace, i) in recentSmilingFaces"
+            :key="i"
             v-slot:default="{ active, toggle }"
           >
-            <v-card
-              :color="active ? 'primary' : 'grey lighten-1'"
-              class="ma-4"
-              height="150"
-              width="150"
-              @click="toggle"
-            >
-              <v-layout
-                align-center
-                fill-height
-                justify-center
-              >
-                <v-scale-transition>
-                  <v-icon
-                    v-if="active"
-                    color="white"
-                    size="48"
-                    v-text="'mdi-close-circle-outline'"
-                  ></v-icon>
-                  <canvas id="smiling-face-canvas" width="150" height="150" style="border:1px solid #000000;" />
-                </v-scale-transition>
-              </v-layout>
-            </v-card>
+            <recent-face-canvas
+              :canvas="recentSmilingFace"
+            />
           </v-slide-item>
         </v-slide-group>
       </v-sheet>
@@ -98,12 +78,17 @@
 </template>
 
 <script>
+import RecentFaceCanvas from './components/RecentFaceCanvas.vue'
+
 import * as faceapi from 'face-api.js';
 
 const CONTINUOUS_SMILE_THRESHOLD = 3;
 const MINIMUM_TIME_INTERVAL_BETWEEN_PHOTOS = 2000; //ms
 
 export default {
+  components: {
+    RecentFaceCanvas,
+  },
   props: {
     source: String,
   },
@@ -236,7 +221,7 @@ export default {
         0,
         faceBox.width,
         faceBox.height + missingHeadHeight);
-      this.recentSmilingFaces.unshift(canvas);
+      this.recentSmilingFaces.push(canvas);
     },
     storePhoto() {
       let fullQualitySmilingFace = this.latestSmilingFace.toDataURL('image/jpeg', 1.0);
