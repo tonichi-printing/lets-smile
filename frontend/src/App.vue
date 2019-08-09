@@ -31,7 +31,11 @@
               opacity="0"
               absolute
               id="overlay"
+              z-index="3"
             >
+            <span class="display-4">
+              {{ emojis[currentExpression] }}
+            </span>
             </v-overlay>
           </v-card>
         </v-layout>
@@ -112,6 +116,16 @@ export default {
     prevIcon: false,
     nextIcon: false,
     centerActive: false,
+    emojis: {
+      neutral: '😐',
+      happy: '😀',
+      sad: '🙁',
+      surprised: '😮',
+      angry: '😠',
+      disgusted: '😖',
+      fearful: '😱',
+    },
+    currentExpression: null,
   }),
   mounted() {
     this.detectFacesOnVideoPlay();
@@ -138,9 +152,19 @@ export default {
           .withFaceLandmarks()
           .withFaceExpressions(); // detectSingleFace().withFaceLandmarks().withFaceExpressions() takes about 100ms
       this.clearCanvas();
+      this.showFaceEmoji(detections);
       if (typeof detections !== 'undefined') {
         this.captureContinuouslySmilingFace(detections);
         this.drawDetections(detections);
+      }
+    },
+    showFaceEmoji(detections) {
+      if (typeof detections === 'undefined' || typeof detections.expressions === 'undefined') {
+        this.currentExpression = null;
+      } else {
+        let expressions = detections.expressions;
+        this.currentExpression =
+        Object.keys(expressions).reduce( (a, b) => expressions[a] > expressions[b] ? a : b);
       }
     },
     captureContinuouslySmilingFace(detections) {
@@ -268,5 +292,11 @@ export default {
 <style>
 canvas {
   position: absolute;
+}
+
+.v-overlay__content {
+  position: absolute !important;
+  top: 0;
+  right: 0;
 }
 </style>
