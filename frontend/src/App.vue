@@ -55,8 +55,7 @@
       app
     >
       <v-sheet
-        class="mx-auto"
-        max-width="1000"
+        max-width="100%"
       >
         <v-slide-group
           multiple
@@ -83,7 +82,8 @@ import RecentFaceCanvas from './components/RecentFaceCanvas.vue'
 import * as faceapi from 'face-api.js';
 
 const CONTINUOUS_SMILE_THRESHOLD = 3;
-const MINIMUM_TIME_INTERVAL_BETWEEN_PHOTOS = 2000; //ms
+const MINIMUM_TIME_INTERVAL_BETWEEN_PHOTOS = 2 * 1000; //ms
+const UPLOAD_PHOTOS_AFTER = 30 * 1000; //ms
 
 export default {
   components: {
@@ -271,7 +271,7 @@ export default {
     },
     isOldPhoto(recentSmilingFace) {
       let timeNow = (new Date()).getTime();
-      if (timeNow - recentSmilingFace.takenAt > 10 * 1000) {
+      if (timeNow - recentSmilingFace.takenAt > UPLOAD_PHOTOS_AFTER) {
         return true;
       } else {
         return false;
@@ -288,7 +288,6 @@ export default {
       })
     },
     clearPhoto(recentSmilingFace) {
-      console.log('Will delete: ', recentSmilingFace.takenAt);
       let index = this.recentSmilingFaces.findIndex((face) => {
         if (face.takenAt === recentSmilingFace.takenAt) {
           return true;
