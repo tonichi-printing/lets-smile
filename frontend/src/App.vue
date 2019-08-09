@@ -11,8 +11,29 @@
         </span>
       </v-toolbar-title>
       <v-spacer/>
+      <v-chip
+        v-if="showNiceSmile"
+        class="display-1"
+        color="orange"
+        text-color="white"
+        large
+      >
+        <v-icon left>mdi-star</v-icon>
+          Nice Smile!
+        <v-icon right>mdi-star</v-icon>
+      </v-chip>
+      <v-chip
+        v-else
+        class="display-1"
+        color="blue"
+        text-color="white"
+        large
+      >
+        Smile Please 🐹
+      </v-chip>
+      <v-spacer />
       <span class="display-2 pink--text">
-          {{ smilesCounter }} 😀
+          Counter: {{ smilesCounter }} 😀
       </span>
     </v-app-bar>
 
@@ -114,6 +135,7 @@ export default {
       width: 1000,
       height: 750
     },
+    showNiceSmile: false,
   }),
   mounted() {
     this.detectFacesOnVideoPlay();
@@ -125,6 +147,13 @@ export default {
   watch: {
     smilesCounter(newValue) {
       localStorage.smilesCounter = newValue;
+    },
+    showNiceSmile(newValue) {
+      if (newValue === true) {
+        setTimeout(() => {
+          this.showNiceSmile = false;
+        }, 2000)
+      }
     },
   },
   methods: {
@@ -182,7 +211,7 @@ export default {
       }
     },
     isSmilingFace(detections) {
-      if (detections.expressions.happy > 0.9) {
+      if (detections.expressions.happy >= 0.99) {
         return true;
       } else {
         return false;
@@ -199,6 +228,7 @@ export default {
     capturePhoto(detections) {
       this.lastPhotoTakenAt = (new Date()).getTime();
       this.playShutterSound();
+      this.showNiceSmile = true;
       this.cropFaceFromCurrentFrame(detections);
       this.smilesCounter++;
       this.continuousSmilesCounter = 0;
