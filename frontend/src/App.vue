@@ -43,7 +43,6 @@
         fill-height
       >
         <v-layout
-          align-center
           justify-center
         >
           <v-card
@@ -133,8 +132,8 @@ export default {
     },
     currentExpression: null,
     cardSize: {
-      width: 1000,
-      height: 750
+      width: 900,
+      height: 675,
     },
     showNiceSmile: false,
   }),
